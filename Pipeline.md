@@ -22,6 +22,19 @@ CI 检查模拟数据的计算与判定逻辑。它不会在 GitHub 机器上运
 
 `needs` 只解决先后关系，不能把文件送到另一台机器。部署任务读取 `github-pages` 产物。发布任务下载 `release-files`，核对校验和后才创建版本。构建阶段只读仓库内容，部署阶段单独获得 Pages 和 OIDC 权限，版本任务单独获得写入 Release 的权限。
 
+## 首版可以核对的三次运行
+
+1. 看 [#5 的分支检查](https://github.com/Irk2wd/framepacer-lab/actions/runs/50231888648)。两台测试机和浏览器检查都通过，部署和发布均跳过。[主分支规则](https://github.com/Irk2wd/framepacer-lab/rules/29877117)还要求两项 CodeQL 扫描，管理员保留绕过权限。这次等五项检查都完成才合入。
+2. 看[合入 main 后的运行](https://github.com/Irk2wd/framepacer-lab/actions/runs/50232108885)。打开 Deploy Pages，再点环境网址。到站点的 `revision.txt` 核对实际部署的提交。
+3. 看[版本标签触发的运行](https://github.com/Irk2wd/framepacer-lab/actions/runs/50232140675)。`v1.0.0` 与上一步指向相同提交，但它会单独构建、执行检查并走发布任务。可在[版本页](https://github.com/Irk2wd/framepacer-lab/releases/tag/v1.0.0)取回 ZIP、JSON 和校验清单。
+
+在 Windows 上把三个文件下载到同一目录，运行以下命令。前两项输出的摘要应与清单里对应文件的摘要相同。校验和用于核对内容一致性。
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\framepacer-site.zip, .\report.json
+Get-Content -LiteralPath .\SHA256SUMS
+```
+
 ## 故意失败一次，应该看到什么
 
 在 [Verify and deliver](https://github.com/Irk2wd/framepacer-lab/actions/workflows/pipeline.yml) 中选择 Run workflow → scene → spikes。这份样本的 P99 增幅约 70.3%，所以 **Check synthetic frame-time regression** 应该失败。可直接打开[保留的失败记录](https://github.com/Irk2wd/framepacer-lab/actions/runs/50231273126)。两项跨平台测试通过，报告阶段发现回退，两个发布任务均被跳过。历史运行的附件可能过期，步骤和摘要仍可辅助定位。
